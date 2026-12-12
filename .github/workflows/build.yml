@@ -29,7 +29,16 @@ jobs:
         run: pnpm lint
       - name: Run unit tests
         run: pnpm test:unit
-  playwright:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium, browser: chromium }
+          - { project: firefox, browser: firefox }
+          - { project: webkit, browser: webkit }
+          - { project: Mobile Chrome, browser: chromium }
+          - { project: Mobile Safari, browser: webkit }
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
@@ -52,16 +61,23 @@ jobs:
           path: /home/runner/.cache/ms-playwright
           key:
             ${{ runner.os }}-${{ runner.arch }}-${{ steps.ubuntu-version.outputs.version }}-playwright-${{
-            steps.playwright-version.outputs.version }}
+            matrix.browser }}-${{ steps.playwright-version.outputs.version }}
       - name: Install Playwright Browsers
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
+        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - name: Build site
         run: pnpm build
       - name: Run Playwright tests
-        run: pnpm exec playwright test
+        run: pnpm exec playwright test --project="${{ matrix.project }}"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           path: playwright-report/
           retention-days: 30
+  playwright:
+    needs: browser
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every browser project to pass
+        run: test "${{ needs.browser.result }}" = success
