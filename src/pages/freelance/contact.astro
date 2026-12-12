@@ -14,12 +14,20 @@ import Layout from "src/layouts/Layout.astro";
         <a href="mailto:hello@benlimmer.com?subject=Freelance%20Services">send me an email</a>. I'm looking forward to
         connecting with you!
       </div>
-      <form id="contact-form" class="space-y-6" novalidate>
+      <form id="contact-form" class="space-y-6">
         <div>
           <label for="name-input" class="form-label">
             Your Name<span class="ml-1 text-red-400">*</span>
           </label>
-          <input id="name-input" name="name" type="text" required class="form-input" autocomplete="name" />
+          <input
+            id="name-input"
+            aria-describedby="name-error"
+            name="name"
+            type="text"
+            required
+            class="form-input"
+            autocomplete="name"
+          />
           <small id="name-error" class="mt-1 block hidden text-red-400">
             Please enter your name.
           </small>
@@ -33,7 +41,7 @@ import Layout from "src/layouts/Layout.astro";
             name="email"
             type="email"
             required
-            aria-describedby="email-help"
+            aria-describedby="email-help email-error"
             class="form-input"
             autocomplete="email"
           />
@@ -53,7 +61,7 @@ import Layout from "src/layouts/Layout.astro";
             name="message"
             rows="4"
             required
-            aria-describedby="message-help"
+            aria-describedby="message-help message-error"
             class="form-input"
           ></textarea>
           <small id="message-help" class="mt-1 block text-zinc-400">
@@ -63,7 +71,7 @@ import Layout from "src/layouts/Layout.astro";
             Please enter a message.
           </small>
         </div>
-        <button type="submit" id="submit-btn" class="btn-primary w-full" disabled aria-disabled="true">
+        <button type="submit" id="submit-btn" class="btn-primary w-full" disabled>
           Submit
         </button>
       </form>
@@ -99,70 +107,49 @@ import Layout from "src/layouts/Layout.astro";
         @apply mt-1 block w-full rounded-md border border-zinc-700 bg-zinc-800 p-2 text-zinc-100 focus:border-blue-500 focus:ring-blue-500;
       }
     </style>
-    <script type="module" is:inline>
-      const form = document.getElementById("contact-form");
-      const errorDiv = document.getElementById("contact-error");
-      const successDiv = document.getElementById("contact-success");
-      const submitBtn = document.getElementById("submit-btn");
-      const requiredFields = [
-        document.getElementById("name-input"),
-        document.getElementById("email-input"),
-        document.getElementById("message-input"),
-      ];
-      const fieldErrors = [
-        document.getElementById("name-error"),
-        document.getElementById("email-error"),
-        document.getElementById("message-error"),
-      ];
-
+    <script>
+      const form = document.querySelector<HTMLFormElement>("#contact-form")!;
+      const errorDiv = document.getElementById("contact-error")!;
+      const successDiv = document.getElementById("contact-success")!;
+      const submitBtn = form.querySelector<HTMLButtonElement>("#submit-btn")!;
       let isSubmitting = false;
-      // Track touched state for each field
-      const touched = [false, false, false];
 
-      function checkFormValidity() {
-        let allFilled = true;
-        requiredFields.forEach((field, idx) => {
-          // Remove any previous error border
-          field.classList.remove("border-red-500");
-          fieldErrors[idx].classList.add("hidden");
-
-          if (!field.value.trim() || !field.checkValidity()) {
-            allFilled = false;
-            // Show error if field has been touched
-            if (touched[idx]) {
-              field.classList.add("border-red-500");
-              fieldErrors[idx].classList.remove("hidden");
-            }
-          }
-        });
-        submitBtn.disabled = !allFilled || isSubmitting;
-        submitBtn.setAttribute("aria-disabled", (!allFilled || isSubmitting).toString());
+      function updateButton() {
+        submitBtn.disabled = isSubmitting || !form.checkValidity();
       }
 
-      requiredFields.forEach((field, idx) => {
-        field.addEventListener("input", checkFormValidity);
+      const requiredFields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[required]");
+      for (const field of requiredFields) {
+        const error = document.getElementById(`${field.name}-error`)!;
+        let touched = false;
+
+        function validate() {
+          field.setCustomValidity(field.value.trim() ? "" : error.textContent.trim());
+          const showError = touched && !field.validity.valid;
+          field.setAttribute("aria-invalid", String(showError));
+          field.classList.toggle("border-red-500", showError);
+          error.classList.toggle("hidden", !showError);
+          updateButton();
+        }
+
+        field.addEventListener("input", validate);
         field.addEventListener("blur", () => {
-          touched[idx] = true;
-          checkFormValidity();
+          touched = true;
+          validate();
         });
-      });
-      checkFormValidity();
+        validate();
+      }
 
-      // Failsafe: hide all errors on load
-      fieldErrors.forEach((err) => err.classList.add("hidden"));
-
-      form?.addEventListener("submit", async (e) => {
+      form.addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (isSubmitting || !form.checkValidity()) return;
         errorDiv.classList.add("hidden");
-        successDiv.classList.add("hidden");
         isSubmitting = true;
-        submitBtn.disabled = true;
-        submitBtn.setAttribute("aria-disabled", "true");
+        updateButton();
         const originalBtnText = submitBtn.textContent;
         submitBtn.textContent = "Sending…";
-        const name = form["name-input"].value.trim();
-        const email = form["email-input"].value.trim();
-        const message = form["message-input"].value.trim();
+        const fields = new FormData(form);
+        const payload = Object.fromEntries([...fields].map(([key, value]) => [key, String(value).trim()]));
         try {
           const res = await fetch("https://api.benlimmer.com/contact", {
             method: "POST",
@@ -170,19 +157,18 @@ import Layout from "src/layouts/Layout.astro";
               Accept: "application/json",
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({ name, email, message }),
+            body: JSON.stringify(payload),
           });
           if (!res.ok) throw new Error("Network response was not ok");
           successDiv.classList.remove("hidden");
           successDiv.focus();
-          Array.from(form.elements).forEach((el) => (el.disabled = true));
+          requiredFields.forEach((field) => (field.disabled = true));
         } catch {
           errorDiv.classList.remove("hidden");
           errorDiv.focus();
-          submitBtn.disabled = false;
-          submitBtn.setAttribute("aria-disabled", "false");
-        } finally {
           isSubmitting = false;
+          updateButton();
+        } finally {
           submitBtn.textContent = originalBtnText;
         }
       });
