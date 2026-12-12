@@ -67,7 +67,7 @@ const jsonLd: WithContext<BlogPosting> = {
   noIndex={post.data.archive ?? false}
 >
   <article>
-    <main class="mx-auto max-w-4xl px-4 py-12">
+    <div class="mx-auto max-w-4xl px-4 py-12">
       <MdxProse>
         <h1>{post.data.title}</h1>
         <div class="flex items-center text-gray-400">
@@ -89,6 +89,6 @@ const jsonLd: WithContext<BlogPosting> = {
       <PostPagination currentPost={post} slug={Astro.params.slug} />
       <BugReportSection postTitle={post.data.title} postUrl={Astro.url.href} />
       <!-- TODO: add tags -->
-    </main>
+    </div>
   </article>
 </Layout>

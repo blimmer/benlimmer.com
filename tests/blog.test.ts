@@ -5,6 +5,7 @@ test.describe("Blog Page", () => {
     // Navigate to a blog post that has known pagination
     await page.goto("/blog/2021/01/29/circleci-jest-cache");
 
+    await expect(page.getByRole("main")).toHaveCount(1);
     // Check page title includes post title
     await expect(page).toHaveTitle(/Restoring the Jest cache in Circle CI.*Ben Limmer/);
 

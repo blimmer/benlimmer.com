@@ -22,13 +22,13 @@ const { Content } = await render(page);
 
 <Layout title={[page.data.title]} description={page.data.description}>
   <article>
-    <main class="mx-auto max-w-4xl px-4 py-12">
+    <div class="mx-auto max-w-4xl px-4 py-12">
       <MdxProse>
         <h1>{page.data.title}</h1>
         {page.data.tldr && <TldrSection tldr={page.data.tldr} />}
         <Content />
       </MdxProse>
       <ContactSection />
-    </main>
+    </div>
   </article>
 </Layout>

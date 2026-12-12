@@ -6,6 +6,7 @@ test.describe("Contact Form", () => {
   });
 
   test("displays contact form with proper structure", async ({ page }) => {
+    await expect(page.getByRole("main")).toHaveCount(1);
     // Check page title
     await expect(page).toHaveTitle(/Contact.*Freelance.*Ben Limmer/);
 
