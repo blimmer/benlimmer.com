@@ -38,14 +38,8 @@ const { currentPath } = Astro.props;
       </ul>
     </div>
 
-    <details class="text-secondary md:hidden">
-      <summary
-        class="cursor-pointer list-none"
-        aria-label="Toggle menu"
-        role="button"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-      >
+    <details id="mobile-navigation" class="text-secondary md:hidden">
+      <summary class="cursor-pointer list-none" aria-label="Toggle menu" aria-controls="mobile-menu">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           class="h-6 w-6"
@@ -79,24 +73,11 @@ const { currentPath } = Astro.props;
 </header>
 
 <script>
-  // Add keyboard navigation support for the mobile menu
-  document.addEventListener("DOMContentLoaded", () => {
-    const details = document.querySelector("details");
-    const summary = document.querySelector("summary");
-
-    if (details && summary) {
-      summary.addEventListener("click", () => {
-        const isExpanded = details.hasAttribute("open");
-        summary.setAttribute("aria-expanded", (!isExpanded).toString());
-      });
-
-      // Close menu when pressing Escape
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && details.hasAttribute("open")) {
-          details.removeAttribute("open");
-          summary.setAttribute("aria-expanded", "false");
-        }
-      });
+  const menu = document.querySelector<HTMLDetailsElement>("#mobile-navigation")!;
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.open) {
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
     }
   });
 </script>

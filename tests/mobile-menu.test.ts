@@ -27,8 +27,6 @@ test.describe("Mobile Menu", () => {
 
     // Check accessibility attributes
     await expect(hamburgerButton).toHaveAttribute("aria-label", "Toggle menu");
-    await expect(hamburgerButton).toHaveAttribute("role", "button");
-    await expect(hamburgerButton).toHaveAttribute("aria-expanded", "false");
     await expect(hamburgerButton).toHaveAttribute("aria-controls", "mobile-menu");
   });
 
@@ -47,7 +45,6 @@ test.describe("Mobile Menu", () => {
     // Menu should now be visible and details should have open attribute
     await expect(mobileMenu).toBeVisible();
     await expect(details).toHaveAttribute("open");
-    await expect(hamburgerButton).toHaveAttribute("aria-expanded", "true");
   });
 
   test("shows expected navigation links in mobile menu", async ({ page }) => {
@@ -88,7 +85,6 @@ test.describe("Mobile Menu", () => {
     await hamburgerButton.click();
     await expect(mobileMenu).toBeVisible();
     await expect(details).toHaveAttribute("open");
-    await expect(hamburgerButton).toHaveAttribute("aria-expanded", "true");
 
     // Click hamburger button again to close menu
     await hamburgerButton.click();
@@ -96,7 +92,6 @@ test.describe("Mobile Menu", () => {
     // Menu should now be hidden and details should not have open attribute
     await expect(mobileMenu).toBeHidden();
     await expect(details).not.toHaveAttribute("open");
-    await expect(hamburgerButton).toHaveAttribute("aria-expanded", "false");
   });
 
   test("navigates to correct page when mobile menu link is clicked", async ({ page }) => {
@@ -152,12 +147,12 @@ test.describe("Mobile Menu", () => {
     await expect(mobileMenu).toBeVisible();
     await expect(details).toHaveAttribute("open");
 
-    // Press escape key
+    await mobileMenu.getByRole("link").first().focus();
     await page.keyboard.press("Escape");
 
     // Menu should now be hidden
     await expect(mobileMenu).toBeHidden();
     await expect(details).not.toHaveAttribute("open");
-    await expect(hamburgerButton).toHaveAttribute("aria-expanded", "false");
+    await expect(hamburgerButton).toBeFocused();
   });
 });

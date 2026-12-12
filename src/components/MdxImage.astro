@@ -24,18 +24,8 @@ const imgClass = `w-full max-h-[94vh]`;
 ---
 
 <figure class={figureClass}>
-  {caption ? (
-    <>
-      <a href={src.src} target="_blank" rel="noopener noreferrer">
-        <Image class={imgClass} src={src} alt={alt} fit="contain" />
-      </a>
-      <figcaption>
-        <Fragment set:html={caption} />
-      </figcaption>
-    </>
-  ) : (
-    <a href={src.src} target="_blank" rel="noopener noreferrer">
-      <Image class={imgClass} src={src} alt={alt} fit="contain" />
-    </a>
-  )}
+  <a href={src.src} target="_blank" rel="noopener noreferrer">
+    <Image class={imgClass} src={src} alt={alt} fit="contain" />
+  </a>
+  {caption && <figcaption set:html={caption} />}
 </figure>
