@@ -4,6 +4,7 @@ on:
   pull_request:
     types:
       - opened
+      - reopened
       - synchronize
       - closed
 
@@ -12,12 +13,16 @@ permissions:
   id-token: write # required for OIDC role assumption
   pull-requests: write # required to post comments to PRs
 
+concurrency:
+  group: preview-${{ github.event.number }}
+
+env:
+  PREVIEW_ID: pr-${{ github.event.number }}
+
 jobs:
   deploy:
     if: github.event.action != 'closed' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
-    env:
-      BRANCH_NAME: ${{ github.head_ref }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -26,32 +31,18 @@ jobs:
       - name: Bootstrap
         uses: ./.github/actions/bootstrap
       - name: Build Site
-        run: GITHUB_BRANCH=${{ env.BRANCH_NAME }} pnpm build
+        env:
+          GITHUB_BRANCH: ${{ github.head_ref }}
+        run: pnpm build
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.PREVIEW_DEPLOYMENT_ROLE_ARN }}
           aws-region: us-east-1
-      - name: Deploy immutable assets to S3 with cache-control headers
-        run: |
-          aws s3 sync \
-            --delete \
-            --cache-control "max-age=31536000,immutable" \
-            ./dist/_assets/ \
-            ${{ secrets.S3_BUCKET_URL }}/_preview/${{ env.BRANCH_NAME }}/_assets/
-      - name: Deploy remaining files to S3
-        run: aws s3 sync --delete ./dist/ ${{ secrets.S3_BUCKET_URL }}/_preview/${{ env.BRANCH_NAME }}/
-      - name: Invalidate CloudFront Distribution
-        run: |
-          INVALIDATION_ID=$(aws cloudfront create-invalidation \
-            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
-            --paths "/*" \
-            --query 'Invalidation.Id' \
-            --output text)
-          echo "Waiting for invalidation $INVALIDATION_ID to complete..."
-          aws cloudfront wait invalidation-completed \
-            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
-            --id $INVALIDATION_ID
+      - uses: ./.github/actions/deploy-site
+        with:
+          destination: ${{ secrets.S3_BUCKET_URL }}/_preview/${{ env.PREVIEW_ID }}
+          distribution: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
       - name: Post Preview Comment to PR
         uses: edumserrano/find-create-or-update-comment@v3
         with:
@@ -63,13 +54,11 @@ jobs:
             <!-- preview-link -->
             🧪 **Preview is Deployed!**
 
-            You can view this branch's preview environment at: [benlimmer.com/?preview=${{ env.BRANCH_NAME }}](https://benlimmer.com/?preview=${{ env.BRANCH_NAME }})
+            You can view this branch's preview environment at: [benlimmer.com/?preview=${{ env.PREVIEW_ID }}](https://benlimmer.com/?preview=${{ env.PREVIEW_ID }})
 
   cleanup:
     if: github.event.action == 'closed'
     runs-on: ubuntu-latest
-    env:
-      BRANCH_NAME: ${{ github.head_ref }}
     steps:
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -78,4 +67,4 @@ jobs:
           aws-region: us-east-1
       - name: Delete Preview Deployment from S3
         run: |
-          aws s3 rm --recursive ${{ secrets.S3_BUCKET_URL}}/_preview/${{ env.BRANCH_NAME }}
+          aws s3 rm --recursive "${{ secrets.S3_BUCKET_URL }}/_preview/$PREVIEW_ID/"

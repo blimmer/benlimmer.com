@@ -3,15 +3,6 @@ name: Build
 on: push
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-      - name: Bootstrap
-        uses: ./.github/actions/bootstrap
-      - name: Build site
-        run: pnpm build
   check:
     runs-on: ubuntu-latest
     steps:
@@ -27,21 +18,23 @@ jobs:
         run: pnpm lint
       - name: Run unit tests
         run: pnpm test:unit
-  playwright:
+  build-and-test:
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Bootstrap
         uses: ./.github/actions/bootstrap
       - name: Get installed Playwright version
         id: playwright-version
         run: |
-          echo "version=$(node -e "console.log(require('./package.json').devDependencies['@playwright/test'])")" >> $GITHUB_OUTPUT
+          echo "version=$(node -e "console.log(require('@playwright/test/package.json').version)")" >> "$GITHUB_OUTPUT"
       - name: Get Ubuntu version
         id: ubuntu-version
-        run: echo "version=$(lsb_release -rs)" >> $GITHUB_OUTPUT
+        run: echo "version=$(lsb_release -rs)" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright Browsers
         uses: actions/cache@v6
         with:
