@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("displays specialties", async ({ page }) => {
   await page.goto("/freelance");
+  await expect(page.getByRole("main")).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Specialties" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "AI Enablement" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Developer Experience (DX)" })).toBeVisible();

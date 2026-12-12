@@ -5,6 +5,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("has a hero component with the proper call to action", async ({ page }) => {
+  await expect(page.getByRole("main")).toHaveCount(1);
   const cta = page.getByRole("link", { name: "Work with Me" });
   expect(cta).toBeVisible();
   await cta.click();
