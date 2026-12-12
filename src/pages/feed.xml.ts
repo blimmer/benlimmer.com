@@ -1,6 +1,6 @@
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
-import { getActiveBlogPosts } from "src/blog";
+import { getActiveBlogPosts } from "src/blogCollection";
 
 export async function GET(context: APIContext) {
   const posts = await getActiveBlogPosts();

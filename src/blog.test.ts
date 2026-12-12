@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { paginatePosts, preparePosts } from "./blogPosts.ts";
+import { blogSlug, blogSource, paginatePosts, preparePosts } from "./blog.ts";
+
+test("the collection and sitemap use the same dated paths for files, directories, and explicit slugs", () => {
+  for (const entry of ["2021-06-25-gRPC.md", "2021-06-25-grpc/index.mdx", "2021-06-25-gRPC!.mdx"]) {
+    const id = blogSource.generateId({ entry, data: {} });
+    assert.equal(blogSlug(id), "2021/06/25/grpc");
+  }
+  const id = blogSource.generateId({ entry: "renamed.mdx", data: { slug: "2021-06-25-original" } });
+  assert.equal(blogSlug(id), "2021/06/25/original");
+});
 
 test("orders dated posts newest first and publishes at Denver midnight", () => {
   const [summer, winter] = preparePosts([{ id: "2021-01-29-winter" }, { id: "2021-06-25-summer-post" }]);

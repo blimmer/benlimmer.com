@@ -1,8 +1,7 @@
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { defineCollection } from "astro:content";
-
-import { blogSource } from "src/blogPosts";
+import { blogSource } from "src/blog";
 
 const content = z.object({
   title: z.string(),

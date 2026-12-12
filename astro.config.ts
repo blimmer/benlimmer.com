@@ -7,7 +7,7 @@ import { defineConfig } from "astro/config";
 import { parseFrontmatter } from "astro/markdown";
 import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { blogSlug, blogSource } from "./src/blogPosts";
+import { blogSlug, blogSource } from "./src/blog";
 import { lastModifiedTimePlugin } from "./src/mdast/lastModifiedTime";
 
 // https://astro.build/config
@@ -50,7 +50,7 @@ let archivedPaths: Set<string> | undefined;
 
 function filterArchivedPostsFromSitemap(page: string) {
   archivedPaths ??= getArchivedPaths();
-  return !archivedPaths.has(new URL(page).pathname.replace(/\/$/, ""));
+  return !archivedPaths.has(decodeURI(new URL(page).pathname).replace(/\/$/, ""));
 }
 
 function getArchivedPaths() {
@@ -59,7 +59,7 @@ function getArchivedPaths() {
   for (const file of globSync(pattern, { cwd: base })) {
     const { frontmatter } = parseFrontmatter(readFileSync(path.join(base, file), "utf8"));
     if (frontmatter.archive !== true) continue;
-    const id = file.replace(/(\/index)?\.mdx?$/, "").toLowerCase();
+    const id = blogSource.generateId({ entry: file, data: frontmatter });
     paths.add(`/blog/${blogSlug(id)}`);
   }
   return paths;

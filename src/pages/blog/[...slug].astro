@@ -4,8 +4,8 @@ import MdxProse from "src/components/MdxProse.astro";
 import Layout from "src/layouts/Layout.astro";
 import { Image } from "astro:assets";
 import gravatar from "src/assets/gravatar.jpeg";
-import { getAllBlogPosts } from "src/blog";
-import { paginatePosts } from "src/blogPosts";
+import { getAllBlogPosts } from "src/blogCollection";
+import { paginatePosts } from "src/blog";
 import type { InferGetStaticPropsType } from "astro";
 import TldrSection from "src/components/TldrSection.astro";
 import BugReportSection from "src/components/BugReportSection.astro";
@@ -82,9 +82,8 @@ const jsonLd: WithContext<BlogPosting> = {
         {post.data.tldr && <TldrSection tldr={post.data.tldr} />}
         <Content />
       </MdxProse>
-      {!post.data.archive && <PostPagination prevPost={prevPost} nextPost={nextPost} />}
+      {(prevPost || nextPost) && <PostPagination prevPost={prevPost} nextPost={nextPost} />}
       <BugReportSection postTitle={post.data.title} postUrl={Astro.url.href} />
-      <!-- TODO: add tags -->
     </div>
   </article>
 </Layout>
