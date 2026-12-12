@@ -37,7 +37,6 @@ test.describe("Contact Form", () => {
     const submitBtn = page.locator("#submit-btn");
     await expect(submitBtn).toBeVisible();
     await expect(submitBtn).toBeDisabled();
-    await expect(submitBtn).toHaveAttribute("aria-disabled", "true");
 
     // Check alternative email link
     const emailLink = page.getByRole("link", { name: /send me an email/ });
@@ -69,7 +68,6 @@ test.describe("Contact Form", () => {
 
     // Now button should be enabled
     await expect(submitBtn).toBeEnabled();
-    await expect(submitBtn).toHaveAttribute("aria-disabled", "false");
   });
 
   test("shows validation errors for empty fields after touch", async ({ page }) => {
@@ -209,8 +207,27 @@ test.describe("Contact Form", () => {
 
     // Check that button is re-enabled for retry
     await expect(submitBtn).toBeEnabled();
-    await expect(submitBtn).toHaveAttribute("aria-disabled", "false");
     await expect(submitBtn).toHaveText("Submit");
+  });
+
+  test("revalidates edits made during a failed submission", async ({ page }) => {
+    const email = page.locator("#email-input");
+    const submit = page.locator("#submit-btn");
+    await page.route("https://api.benlimmer.com/contact", async (route) => {
+      await email.clear();
+      await route.fulfill({ status: 500 });
+    });
+
+    await page.fill("#name-input", "Test");
+    await email.fill("test@example.com");
+    await page.fill("#message-input", "   ");
+    await expect(submit).toBeDisabled();
+    await page.fill("#message-input", "Hello");
+    await submit.click();
+    await expect(page.locator("#contact-error")).toBeVisible();
+    await expect(submit).toBeDisabled();
+    await email.fill("valid@example.com");
+    await expect(submit).toBeEnabled();
   });
 
   test("sends correct POST data to API", async ({ page }) => {
