@@ -1,10 +1,11 @@
 ---
-import { getActiveBlogPosts } from "src/util";
+import { getActiveBlogPosts } from "src/blog";
+import BlogPostCard from "src/components/BlogPostCard.astro";
 import Layout from "src/layouts/Layout.astro";
 
 const posts = await getActiveBlogPosts();
 
-const postsByYear = Map.groupBy(posts, (post) => post.year);
+const postsByYear = Map.groupBy(posts, (post) => post.date.year);
 
 const pageTitle = ["Blog"];
 const pageDescription = "Thoughts, insights, and tutorials on web development, design, and technology by Ben Limmer.";
@@ -21,28 +22,7 @@ const pageDescription = "Thoughts, insights, and tutorials on web development, d
           </h2>
           <ul class="grid grid-cols-1 gap-8">
             {yearPosts.map((post) => (
-              <li class="group relative flex flex-col rounded-lg border border-white/10 bg-white/5 p-6 transition-shadow focus-within:ring-2 focus-within:ring-blue-400 hover:bg-white/10 hover:shadow-lg">
-                <a
-                  href={`/blog/${post.slug}`}
-                  class="absolute inset-0 z-10 rounded-lg focus:outline-none"
-                  aria-label={`Read post: ${post.data.title}`}
-                />
-                <div class="flex items-center justify-between">
-                  <h3 class="group-hover:text-primary mb-2 text-xl font-semibold text-blue-300 transition-colors">
-                    {post.data.title}
-                  </h3>
-                  <span
-                    class="group-hover:text-primary ml-4 hidden flex-shrink-0 text-2xl text-blue-400 transition-colors md:block"
-                    aria-hidden="true"
-                  >
-                    &gt;
-                  </span>
-                </div>
-                <time class="mb-2 text-xs text-white/50" datetime={post.date.toInstant().toString()}>
-                  {post.date.toLocaleString(undefined, { year: "numeric", month: "long", day: "numeric" })}
-                </time>
-                <p class="mb-2 text-base text-white/80">{post.data.description}</p>
-              </li>
+              <BlogPostCard post={post} showArrow />
             ))}
           </ul>
         </section>

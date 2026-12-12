@@ -1,0 +1,38 @@
+---
+import type { BlogPost } from "src/blog";
+
+interface Props {
+  post: BlogPost;
+  showArrow?: boolean;
+}
+
+const { post, showArrow = false } = Astro.props;
+---
+
+<li class="group relative flex flex-col rounded-lg border border-white/10 bg-white/5 p-6 transition-shadow focus-within:ring-2 focus-within:ring-blue-400 hover:bg-white/10 hover:shadow-lg">
+  <a
+    href={`/blog/${post.slug}`}
+    class="absolute inset-0 z-10 rounded-lg focus:outline-none"
+    aria-label={`Read post: ${post.data.title}`}
+  />
+  <div class="flex items-center justify-between">
+    <h3 class="group-hover:text-primary mb-2 text-xl font-semibold break-words text-blue-300 transition-colors">
+      {post.data.title}
+    </h3>
+    {showArrow && (
+      <span
+        class="group-hover:text-primary ml-4 hidden flex-shrink-0 text-2xl text-blue-400 transition-colors md:block"
+        aria-hidden="true"
+      >
+        &gt;
+      </span>
+    )}
+  </div>
+  <time
+    class:list={["mb-2 text-xs", showArrow ? "text-white/50" : "text-white/70"]}
+    datetime={post.date.toInstant().toString()}
+  >
+    {post.publishedOn}
+  </time>
+  <p class="mb-2 text-base break-words text-white/80">{post.data.description}</p>
+</li>

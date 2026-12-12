@@ -1,11 +1,12 @@
 ---
-import { render, type CollectionEntry } from "astro:content";
+import { render } from "astro:content";
 import MdxProse from "src/components/MdxProse.astro";
 import Layout from "src/layouts/Layout.astro";
 import { Image } from "astro:assets";
 import gravatar from "src/assets/gravatar.jpeg";
-import { getAllBlogPosts } from "src/util";
-import { Temporal } from "temporal-polyfill";
+import { getAllBlogPosts } from "src/blog";
+import { paginatePosts } from "src/blogPosts";
+import type { InferGetStaticPropsType } from "astro";
 import TldrSection from "src/components/TldrSection.astro";
 import BugReportSection from "src/components/BugReportSection.astro";
 import { type WithContext, type BlogPosting } from "schema-dts";
@@ -14,23 +15,18 @@ import ArchiveSection from "src/components/ArchiveSection.astro";
 import PostPagination from "src/components/PostPagination.astro";
 
 export async function getStaticPaths() {
-  const posts = await getAllBlogPosts();
-  return posts.map((post) => {
-    const { date, slug } = post;
-    return {
-      params: { slug },
-      props: { ...post, date },
-    };
-  });
+  return paginatePosts(await getAllBlogPosts()).map((props) => ({
+    params: { slug: props.post.slug },
+    props,
+  }));
 }
 
-type Props = CollectionEntry<"blog"> & { date: Temporal.ZonedDateTime };
-const post = Astro.props;
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { post, prevPost, nextPost } = Astro.props;
 const {
   Content,
   remarkPluginFrontmatter: { lastModified },
 } = await render(post);
-const publishedOn = post.date.toLocaleString(undefined, { year: "numeric", month: "long", day: "numeric" });
 
 const openGraphTags = {
   "og:type": "article",
@@ -55,7 +51,7 @@ const jsonLd: WithContext<BlogPosting> = {
   image: new URL(headshot.src, Astro.site).toString(),
   keywords: post.data.tags ?? [],
   inLanguage: "en-US",
-  ...(post.body && { wordCount: post.body.split(" ").length }),
+  ...(post.body && { wordCount: post.body.trim().split(/\s+/).length }),
 };
 ---
 
@@ -71,7 +67,7 @@ const jsonLd: WithContext<BlogPosting> = {
       <MdxProse>
         <h1>{post.data.title}</h1>
         <div class="flex items-center text-gray-400">
-          Posted on {publishedOn} by Ben Limmer
+          Posted on {post.publishedOn} by Ben Limmer
           <Image
             src={gravatar}
             alt="Avatar image of Ben Limmer"
@@ -86,7 +82,7 @@ const jsonLd: WithContext<BlogPosting> = {
         {post.data.tldr && <TldrSection tldr={post.data.tldr} />}
         <Content />
       </MdxProse>
-      <PostPagination currentPost={post} slug={Astro.params.slug} />
+      {!post.data.archive && <PostPagination prevPost={prevPost} nextPost={nextPost} />}
       <BugReportSection postTitle={post.data.title} postUrl={Astro.url.href} />
       <!-- TODO: add tags -->
     </div>
