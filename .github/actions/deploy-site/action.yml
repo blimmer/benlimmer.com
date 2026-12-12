@@ -1,0 +1,33 @@
+name: Deploy site
+description: Publish static files and invalidate cached pages
+inputs:
+  destination:
+    description: S3 destination without a trailing slash
+    required: true
+  distribution:
+    description: CloudFront distribution ID
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Publish site
+      shell: bash
+      env:
+        DESTINATION: ${{ inputs.destination }}
+      run: |
+        aws s3 sync --delete --cache-control "max-age=31536000,immutable" ./dist/_assets/ "$DESTINATION/_assets/"
+        aws s3 sync --delete --exclude '_assets/*' --exclude '_preview/*' ./dist/ "$DESTINATION/"
+    - name: Invalidate CloudFront Distribution
+      shell: bash
+      env:
+        DISTRIBUTION: ${{ inputs.distribution }}
+      run: |
+        INVALIDATION_ID=$(aws cloudfront create-invalidation \
+          --distribution-id "$DISTRIBUTION" \
+          --paths "/*" \
+          --query 'Invalidation.Id' \
+          --output text)
+        echo "Waiting for invalidation $INVALIDATION_ID to complete..."
+        aws cloudfront wait invalidation-completed \
+          --distribution-id "$DISTRIBUTION" \
+          --id "$INVALIDATION_ID"
