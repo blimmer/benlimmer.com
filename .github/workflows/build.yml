@@ -14,6 +14,13 @@ jobs:
         uses: ./.github/actions/bootstrap
       - name: Build site
         run: pnpm build
+      - name: Check internal links
+        uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          args: >-
+            --offline --no-progress --root-dir "${{ github.workspace }}/dist" --index-files index.html --remap
+            "^https://benlimmer[.]com/404/$ file://${{ github.workspace }}/dist/404.html" --remap
+            "^https://benlimmer[.]com/ file://${{ github.workspace }}/dist/" 'dist/**/*.html'
   check:
     runs-on: ubuntu-latest
     steps:
