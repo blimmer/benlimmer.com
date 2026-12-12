@@ -14,12 +14,6 @@ jobs:
         uses: ./.github/actions/bootstrap
       - name: Build site
         run: pnpm build
-      - uses: actions/upload-artifact@v7
-        with:
-          name: site
-          path: dist/
-          if-no-files-found: error
-          retention-days: 1
   check:
     runs-on: ubuntu-latest
     steps:
@@ -36,18 +30,15 @@ jobs:
       - name: Run unit tests
         run: pnpm test:unit
   playwright:
-    needs: build
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Bootstrap
         uses: ./.github/actions/bootstrap
-      - uses: actions/download-artifact@v8
-        with:
-          name: site
-          path: dist/
       - name: Get installed Playwright version
         id: playwright-version
         run: |
@@ -64,6 +55,8 @@ jobs:
             steps.playwright-version.outputs.version }}
       - name: Install Playwright Browsers
         run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Build site
+        run: pnpm build
       - name: Run Playwright tests
         run: pnpm exec playwright test
       - uses: actions/upload-artifact@v7
