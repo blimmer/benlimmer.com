@@ -11,7 +11,8 @@ updates:
         patterns:
           - "*"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+      day: "monday"
     labels:
       - "dependencies"
       - "github-actions"
