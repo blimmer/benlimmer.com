@@ -18,8 +18,7 @@ updates:
       - "github-actions"
     directories:
       - "/"
-      - "/.github/actions/bootstrap"
-      - "/.github/actions/deploy-site"
+      - "/.github/actions/*"
 
   # Update pnpm deps monthly for minor & patch; majors get their own PR immediately
   - package-ecosystem: "npm"
