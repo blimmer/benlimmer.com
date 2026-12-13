@@ -1,14 +1,24 @@
 version: 2
 updates:
-  # Update GitHub Actions weekly
   - package-ecosystem: "github-actions"
-    directory: "/"
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+        patterns:
+          - "*"
     schedule:
       interval: "weekly"
-      day: "monday" # valid for weekly
+      day: "monday"
     labels:
       - "dependencies"
       - "github-actions"
+    directories:
+      - "/"
+      - "/.github/actions/*"
 
   # Update pnpm deps monthly for minor & patch; majors get their own PR immediately
   - package-ecosystem: "npm"

@@ -5,9 +5,9 @@ runs:
   using: "composite"
   steps:
     - name: Set up tools with mise
-      uses: jdx/mise-action@v5
+      uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
     - name: Set up pnpm
-      uses: pnpm/setup@v3
+      uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
       with:
         cache: true
         require-lockfile: true

@@ -4,28 +4,30 @@ on:
     branches:
       - main
 
-permissions:
-  id-token: write # required for OIDC role assumption
-  contents: read
+permissions: {}
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write # required for OIDC role assumption
+      contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0 # required for blog post last modified timestamps via git
+          persist-credentials: false
       - name: Bootstrap
-        uses: ./.github/actions/bootstrap
+        uses: $/.github/actions/bootstrap
       - name: Build Site
         run: pnpm build
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
           role-to-assume: ${{ secrets.DEPLOYMENT_ROLE_ARN }}
           aws-region: us-east-1
-      - uses: ./.github/actions/deploy-site
+      - uses: $/.github/actions/deploy-site
         with:
           destination: ${{ secrets.S3_BUCKET_URL }}
           distribution: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}

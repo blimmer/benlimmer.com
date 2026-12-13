@@ -2,25 +2,34 @@ name: Build
 
 on: push
 
+permissions: {}
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Bootstrap
-        uses: ./.github/actions/bootstrap
+        uses: $/.github/actions/bootstrap
       - name: Build site
         run: pnpm build
   check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - name: Bootstrap
-        uses: ./.github/actions/bootstrap
+        uses: $/.github/actions/bootstrap
       - name: Check site
         run: pnpm astro check --minimumFailingSeverity hint
       - name: Check formatting
@@ -41,13 +50,16 @@ jobs:
           - { project: Mobile Safari, browser: webkit }
     timeout-minutes: 15
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Bootstrap
-        uses: ./.github/actions/bootstrap
+        uses: $/.github/actions/bootstrap
       - name: Get installed Playwright version
         id: playwright-version
         run: |
@@ -56,19 +68,23 @@ jobs:
         id: ubuntu-version
         run: echo "version=$(lsb_release -rs)" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright Browsers
-        uses: actions/cache@v6
+        uses: actions/cache@v6.1.0
         with:
           path: /home/runner/.cache/ms-playwright
           key:
             ${{ runner.os }}-${{ runner.arch }}-${{ steps.ubuntu-version.outputs.version }}-playwright-${{
             matrix.browser }}-${{ steps.playwright-version.outputs.version }}
       - name: Install Playwright Browsers
-        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: pnpm exec playwright install --with-deps "$BROWSER"
       - name: Build site
         run: pnpm build
       - name: Run Playwright tests
-        run: pnpm exec playwright test --project="${{ matrix.project }}"
-      - uses: actions/upload-artifact@v7
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: pnpm exec playwright test --project="$PROJECT"
+      - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: playwright-report-${{ matrix.project }}
@@ -80,4 +96,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Require every browser project to pass
-        run: test "${{ needs.browser.result }}" = success
+        env:
+          BROWSER_RESULT: ${{ needs.browser.result }}
+        run: test "$BROWSER_RESULT" = success
