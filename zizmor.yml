@@ -5,4 +5,4 @@ rules:
         # .github/workflows/actions.lock pins every action to a commit, but zizmor can't read it
         # yet. Restore hash-pin once it can (planned for zizmor 1.32):
         # https://github.com/zizmorcore/zizmor/issues/2371
-        '*': ref-pin
+        "*": ref-pin
