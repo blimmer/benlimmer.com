@@ -16,7 +16,7 @@ runs:
         DESTINATION: ${{ inputs.destination }}
       run: |
         aws s3 sync --delete --cache-control "max-age=31536000,immutable" ./dist/_assets/ "$DESTINATION/_assets/"
-        aws s3 sync --delete --exclude '_assets/*' --exclude '_preview/*' ./dist/ "$DESTINATION/"
+        aws s3 sync --delete --exclude '_assets/*' ./dist/ "$DESTINATION/"
     - name: Invalidate CloudFront Distribution
       shell: bash
       env:
