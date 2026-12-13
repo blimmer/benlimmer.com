@@ -1,17 +1,20 @@
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { defineCollection } from "astro:content";
+import { blogSource } from "src/blog";
+
+const content = z.object({
+  title: z.string(),
+  description: z.string(),
+  tldr: z.string().optional(),
+});
 
 const blog = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    tldr: z.string().optional(),
+  loader: glob(blogSource),
+  schema: content.extend({
     tags: z.array(z.string()).optional(),
     overrideLastModified: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/) // ISO 8601
+      .union([z.iso.datetime({ offset: true, precision: 0 }), z.iso.datetime({ offset: true, precision: 3 })])
       .optional(),
     archive: z.boolean().optional(),
   }),
@@ -19,11 +22,7 @@ const blog = defineCollection({
 
 const portfolio = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/portfolio" }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    tldr: z.string().optional(),
-  }),
+  schema: content,
 });
 
 export const collections = { blog, portfolio };
