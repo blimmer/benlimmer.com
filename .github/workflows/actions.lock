@@ -7,12 +7,12 @@ workflows:
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-        - 'jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92'
+        - 'jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd'
         - 'pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1'
     '.github/workflows/deploy.yml':
         - 'actions/checkout@v7.0.1'
         - 'aws-actions/configure-aws-credentials@v6.3.2'
-        - 'jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92'
+        - 'jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd'
         - 'pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1'
     '.github/workflows/deployPreview.yml':
         - 'actions/checkout@v7.0.1'
@@ -20,7 +20,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'aws-actions/configure-aws-credentials@v6.3.2'
         - 'edumserrano/find-create-or-update-comment@v3.0.0'
-        - 'jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92'
+        - 'jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd'
         - 'pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1'
     '.github/workflows/zizmor.yml':
         - 'actions/checkout@v7.0.1'
@@ -64,9 +64,9 @@ dependencies:
         uses:
             - 'peter-evans/create-or-update-comment@v4.0.0'
             - 'peter-evans/find-comment@v3.0.0'
-    'jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92':
-        ref: 'v5.5.0'
-        commit: 'sha1-7e2b3c3d1450331892809a84e22e30e3f52c1e92'
+    'jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd':
+        ref: 'v5.6.1'
+        commit: 'sha1-ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd'
         owner_id: 216188
         repo_id: 738284564
     'peter-evans/create-or-update-comment@v4.0.0':
