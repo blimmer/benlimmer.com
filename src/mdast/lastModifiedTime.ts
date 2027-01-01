@@ -1,6 +1,13 @@
+import type { SatteriAstroData } from "@astrojs/markdown-satteri";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { defineMdastPlugin } from "satteri";
+
+declare module "satteri" {
+  interface DataMap {
+    astro: SatteriAstroData;
+  }
+}
 
 /**
  * Adds a `lastModified` property to the frontmatter of a post.
